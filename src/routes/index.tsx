@@ -9,7 +9,6 @@ import { Header } from "@/components/troncal/Header";
 import { TopSupportBar } from "@/components/troncal/TopSupportBar";
 import { Hero } from "@/components/troncal/Hero";
 import { QuickQuote } from "@/components/troncal/landing/QuickQuote";
-import { ValueStrip } from "@/components/troncal/landing/ValueStrip";
 import { DemoEnAccion } from "@/components/troncal/landing/DemoEnAccion";
 import { SafetyProof } from "@/components/troncal/landing/SafetyProof";
 import { CORREDORES } from "@/lib/corredores";
@@ -514,7 +513,6 @@ function Index() {
 
       <DemoEnAccion onRegistro={() => abrirAuth("registro")} />
 
-      <ValueStrip />
 
       <LiveStatsBanner
         tarifaKm={tarifaPromedioKm}

@@ -36,6 +36,11 @@ export function Hero({ onRegistro, children }: { onRegistro: () => void; childre
             <BookOpen className="h-4 w-4 text-primary" /> Ver cómo funciona: guía rápida de uso
           </Link>
         </div>
+        <ul className="mx-auto mt-5 max-w-2xl space-y-1 text-xs text-muted-foreground sm:text-sm">
+          <li><strong className="text-foreground">0% comisión por viaje:</strong> lo que acuerdas con la empresa es tuyo completo.</li>
+          <li><strong className="text-foreground">Suscripción mensual, sin subastas:</strong> precio claro, sin pagar por aparecer primero ni competir a la baja.</li>
+          <li><strong className="text-foreground">Cargas de retorno en Ruta 5:</strong> encuentra carga desde tu destino para no volver vacío.</li>
+        </ul>
 
         {children}
       </div>
