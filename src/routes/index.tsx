@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Header } from "@/components/troncal/Header";
 import { TopSupportBar } from "@/components/troncal/TopSupportBar";
 import { Hero } from "@/components/troncal/Hero";
+import { CargasEjemploHero } from "@/components/troncal/landing/CargasEjemploHero";
 import { QuickQuote } from "@/components/troncal/landing/QuickQuote";
 import { DemoEnAccion } from "@/components/troncal/landing/DemoEnAccion";
 import { SafetyProof } from "@/components/troncal/landing/SafetyProof";
@@ -496,6 +497,7 @@ function Index() {
         onPublicarCarga={() => requiereSesion(() => setFleteOpen(true))}
       />
       <Hero onRegistro={() => abrirAuth("registro")}>
+        <CargasEjemploHero />
         <QuickQuote
           cargas={CARGAS}
           conSesion={Boolean(sesion)}

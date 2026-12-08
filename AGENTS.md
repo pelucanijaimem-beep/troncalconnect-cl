@@ -42,3 +42,4 @@
 - Trip GPS rules are server-defined (gps_viaje_obligatorio, owner-only registrar_gps_camion); missing trackers warn, never block.
 - AI doc pre-review re-reads the caller's stored file, checks expiry server-side, keeps an admin-only advisory verdict per path, pauses on 402/403.
 - Saved loads reuse favoritos and reports reuse reportes (tipo empresa for company reports); company blocks live in empresas_bloqueadas keyed by load owner and are applied as a client-side filter on the board, so the live load query and subscription stay untouched.
+- The public hero shows a contact-free snapshot of requested fictional loads, explicitly labeled as examples; keep it separate from authenticated inventory to avoid exposing private load fields or implying real availability.
