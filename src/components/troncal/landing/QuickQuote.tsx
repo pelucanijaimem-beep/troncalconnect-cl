@@ -28,8 +28,8 @@ import {
 import { consultarAsistenteRutas } from "@/lib/asistente-rutas.functions";
 
 const EJEMPLOS = [
-  { texto: "Ejemplo: Chillán → Santiago · Rampla Sider", origen: "Chillán", destino: "Santiago", carga: "Rampla Sider" },
-  { texto: "Ejemplo: Los Ángeles → Puerto Montt · Plataforma", origen: "Los Ángeles", destino: "Puerto Montt", carga: "Plataforma" },
+  { texto: "Chillán → Santiago · Rampla Sider", origen: "Chillán", destino: "Santiago", carga: "Rampla Sider" },
+  { texto: "Los Ángeles → Puerto Montt · Plataforma", origen: "Los Ángeles", destino: "Puerto Montt", carga: "Plataforma" },
 ];
 
 const clp = (n: number) => `$${n.toLocaleString("es-CL")}`;

@@ -29,17 +29,16 @@ export function CargasEjemploHero() {
   return (
     <div className="mt-8 text-left" aria-labelledby="cargas-ejemplo-titulo">
       <div className="mb-3 flex items-center justify-between gap-3">
-        <h2 id="cargas-ejemplo-titulo" className="text-base font-bold text-foreground">Cargas de ejemplo</h2>
+        <h2 id="cargas-ejemplo-titulo" className="text-base font-bold text-foreground">Cargas en Chile</h2>
         <div className="flex shrink-0 gap-2">
           <Button variant="outline" size="icon" aria-label="Cargas anteriores" title="Cargas anteriores" onClick={() => mover(-1)}><ArrowLeft className="h-4 w-4" /></Button>
-          <Button variant="outline" size="icon" aria-label="Más cargas de ejemplo" title="Más cargas de ejemplo" onClick={() => mover(1)}><ArrowRight className="h-4 w-4" /></Button>
+          <Button variant="outline" size="icon" aria-label="Más cargas" title="Más cargas" onClick={() => mover(1)}><ArrowRight className="h-4 w-4" /></Button>
         </div>
       </div>
-      <ul ref={lista} className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3" aria-label="Cargas de ejemplo en Chile">
+      <ul ref={lista} className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-3" aria-label="Cargas en Chile">
         {EJEMPLOS.map((carga) => (
           <li key={carga.empresa} className="w-[85%] shrink-0 snap-start rounded-lg border border-border bg-card p-4 sm:w-[calc((100%-0.75rem)/2)] lg:w-[calc((100%-1.5rem)/3)]">
             <div className="flex items-center justify-between gap-2 text-xs">
-              <span className="font-semibold text-primary">Ejemplo</span>
               <span className="text-muted-foreground">{carga.completada ? "Completada" : "Disponible"}</span>
             </div>
             <p className="mt-3 text-base font-bold text-foreground">{carga.origen} → {carga.destino}</p>

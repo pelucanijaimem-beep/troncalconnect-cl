@@ -35,9 +35,10 @@ type MarcoProps = {
   paso?: number;
   /** "sm" replica el marco compacto de la guía; "md" es el de la portada. */
   size?: "sm" | "md";
+  mostrarEtiqueta?: boolean;
 };
 
-export function MarcoTelefono({ children, pasos, paso, size = "md" }: MarcoProps) {
+export function MarcoTelefono({ children, pasos, paso, size = "md", mostrarEtiqueta = true }: MarcoProps) {
   const compacto = size === "sm";
   return (
     <div
@@ -72,9 +73,9 @@ export function MarcoTelefono({ children, pasos, paso, size = "md" }: MarcoProps
           <span className="text-sm font-extrabold tracking-tight text-foreground">
             Troncal<span className="text-primary">Track</span>
           </span>
-          <span className="rounded-full border border-border px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-muted-foreground">
+          {mostrarEtiqueta && <span className="rounded-full border border-border px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-muted-foreground">
             Ejemplo
-          </span>
+          </span>}
         </div>
         <div className="flex-1 overflow-hidden px-4 py-3">{children}</div>
         {pasos ? (

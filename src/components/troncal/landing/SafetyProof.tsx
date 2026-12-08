@@ -21,7 +21,6 @@ export function SafetyProof() {
               <h3 className="flex items-center gap-2 text-base font-bold text-foreground">
                 <ShieldCheck className="h-5 w-5 text-primary" /> Conductor y camión verificados
               </h3>
-              <span className="rounded-full bg-muted px-2.5 py-0.5 text-[11px] font-semibold text-muted-foreground">Ejemplo</span>
             </div>
             <p className="mt-1 text-sm text-muted-foreground">
               TroncalCheck revisa los documentos y una verificación biométrica confirma que el chofer es quien dice ser, antes
@@ -53,7 +52,6 @@ export function SafetyProof() {
               <h3 className="flex items-center gap-2 text-base font-bold text-foreground">
                 <Navigation className="h-5 w-5 text-primary" /> Trazabilidad y GPS en ruta
               </h3>
-              <span className="rounded-full bg-muted px-2.5 py-0.5 text-[11px] font-semibold text-muted-foreground">Ejemplo</span>
             </div>
             <p className="mt-1 text-sm text-muted-foreground">
               Cada postulación incluye el link de rastreo GPS del camión y el chofer puede compartir su ubicación

@@ -81,7 +81,7 @@ export function DemoEnAccion({ onRegistro }: { onRegistro: () => void }) {
           </div>
 
           <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-center">
-            <MarcoTelefono pasos={PASOS.length} paso={paso}>
+            <MarcoTelefono pasos={PASOS.length} paso={paso} mostrarEtiqueta={false}>
               <div key={paso} className="animate-in fade-in slide-in-from-bottom-2 duration-500 motion-reduce:animate-none">
                 <Pantalla />
               </div>
