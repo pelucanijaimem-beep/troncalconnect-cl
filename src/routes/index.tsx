@@ -23,6 +23,8 @@ import { RoleSwitcher, type Rol } from "@/components/troncal/RoleSwitcher";
 import { SearchFilters, type Filtros } from "@/components/troncal/SearchFilters";
 import { EquipmentPills } from "@/components/troncal/EquipmentPills";
 import { LoadCard } from "@/components/troncal/LoadCard";
+import { CompactLoadBoard } from "@/components/troncal/CompactLoadBoard";
+import { LoadQuickViewDialog } from "@/components/troncal/LoadQuickViewDialog";
 import { LoadMatchingDialog } from "@/components/troncal/LoadMatchingDialog";
 import { PublicationQuotaNotice } from "@/components/troncal/PublicationQuotaNotice";
 import { TruckCard } from "@/components/troncal/TruckCard";
@@ -132,6 +134,9 @@ function Index() {
   const [camionOpen, setCamionOpen] = useState(false);
   const [fleteOpen, setFleteOpen] = useState(false);
   const [detalle, setDetalle] = useState<Carga | null>(null);
+  // Fila abierta del tablero compacto: solo muestra el resumen; las acciones siguen pidiendo sesión.
+  const [vistaId, setVistaId] = useState<string | null>(null);
+  const setVista = (c: Carga | null) => setVistaId(c?.id ?? null);
   const [postulando, setPostulando] = useState<Carga | null>(null);
   const [enviandoPostulacion, setEnviandoPostulacion] = useState(false);
   const [contacto, setContacto] = useState<Contacto | null>(null);
@@ -465,6 +470,11 @@ function Index() {
   })();
 
 
+  const vista = vistaId ? (CARGAS.find((c) => c.id === vistaId) ?? null) : null;
+  const cerrarVistaY = (accion: (c: Carga) => void) => (c: Carga) => {
+    setVista(null);
+    accion(c);
+  };
   const viajeRastreo = rastreo ? getViaje(rastreo.id) : null;
   const viajeChofer = viajeActivo ? getViaje(viajeActivo.id) : null;
   const enRutaCount = cargas.filter((c) => getViaje(c.id).estado === "en_ruta").length;
@@ -523,47 +533,6 @@ function Index() {
           document.getElementById("cargas")?.scrollIntoView({ behavior: "smooth" });
         }}
       />
-
-      <section className="mx-auto max-w-6xl px-4 pb-2 pt-6">
-        <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h2 className="flex items-center gap-2 text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
-              <Radio className="h-5 w-5 text-primary" />
-              Actividad en vivo en Chile
-            </h2>
-            <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-              Explora la red de transporte verificada en Ruta 5. Inicia sesión para ver
-              disponibilidad, rutas activas y datos de contacto.
-            </p>
-          </div>
-        </div>
-
-        <AvailabilityPanel
-          esCamionero={esCamionero}
-          usuario={{
-            ...(sesion?.id ? { id: sesion.id } : {}),
-            ...(sesion?.nombre ? { nombre: sesion.nombre } : {}),
-            ...(sesion?.telefono ? { telefono: sesion.telefono } : {}),
-          }}
-          bloqueado={!sesion}
-          onRequiereSesion={() => abrirAuth("registro")}
-        />
-      </section>
-
-      <SolutionsSection
-        onPublicarCamion={() => requiereSesion(() => setCamionOpen(true))}
-        onPublicarFlete={() => requiereSesion(() => setFleteOpen(true))}
-        onRegistro={() => abrirAuth("registro")}
-      />
-
-      <SafetyProof />
-
-
-      <BenefitsGrid />
-
-      <PricingPlans onRegistro={() => abrirAuth("registro")} />
-
-      <FaqSection onRegistro={() => abrirAuth("registro")} />
 
       {/* El tablero es visible para cualquier visitante; solo las acciones exigen sesión. */}
       <main id="cargas" className="mx-auto max-w-6xl px-4 py-6">
@@ -765,46 +734,7 @@ function Index() {
 
           <div className="space-y-3">
             {esCamionero
-              ? cargas.map((c) => (
-                  <LoadCard
-                    key={c.id}
-                    carga={c}
-                    rol={rol}
-                    viaje={getViaje(c.id)}
-                    onDetalles={(c) => requiereSesion(() => setDetalle(c))}
-                    onContactar={contactarCarga}
-                    onIniciar={(c) => requiereSesion(() => void iniciar(c))}
-                    onFinalizar={(c) => requiereSesion(() => setPodCarga(c))}
-                    onRastrear={(c) => requiereSesion(() => rastrear(c))}
-                    onVerViaje={(c) => requiereSesion(() => setViajeActivo(c))}
-                    onPostular={(carga) => postular(carga)}
-                    {...(sesion ? {} : { onRequiereSesion: () => requiereSesion(() => undefined) })}
-                    onReportar={(carga) =>
-                      requiereSesion(() =>
-                        setReporte({
-                          tipo: "publicacion",
-                          cargaId: carga.id,
-                          reportadoId: carga.userId ?? null,
-                          nombre: carga.empresa,
-                          resumen: `${carga.origen} → ${carga.destino}`,
-                        }),
-                      )
-                    }
-                    onReportarEmpresa={(carga) =>
-                      requiereSesion(() =>
-                        setReporte({
-                          tipo: "empresa",
-                          cargaId: carga.id,
-                          reportadoId: carga.userId ?? null,
-                          nombre: carga.empresa,
-                          resumen: `${carga.origen} → ${carga.destino}`,
-                        }),
-                      )
-                    }
-                    yaPostulada={postuladas.includes(c.id)}
-                    accesoContacto={accesoContacto}
-                  />
-                ))
+              ? cargas.length > 0 && <CompactLoadBoard cargas={cargas} onAbrir={setVista} />
               : camiones.map((t) => (
                   <TruckCard key={t.id} camion={t} onContactar={contactarCamion} />
                 ))}
@@ -865,6 +795,49 @@ function Index() {
           </div>
         </section>
       </main>
+
+
+      <SolutionsSection
+        onPublicarCamion={() => requiereSesion(() => setCamionOpen(true))}
+        onPublicarFlete={() => requiereSesion(() => setFleteOpen(true))}
+        onRegistro={() => abrirAuth("registro")}
+      />
+
+      <SafetyProof />
+
+
+      <BenefitsGrid />
+
+      <PricingPlans onRegistro={() => abrirAuth("registro")} />
+
+      <FaqSection onRegistro={() => abrirAuth("registro")} />
+
+      <section className="mx-auto max-w-6xl px-4 pb-2 pt-6">
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 className="flex items-center gap-2 text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
+              <Radio className="h-5 w-5 text-primary" />
+              Actividad en vivo en Chile
+            </h2>
+            <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
+              Explora la red de transporte verificada en Ruta 5. Inicia sesión para ver
+              disponibilidad, rutas activas y datos de contacto.
+            </p>
+          </div>
+        </div>
+
+        <AvailabilityPanel
+          esCamionero={esCamionero}
+          usuario={{
+            ...(sesion?.id ? { id: sesion.id } : {}),
+            ...(sesion?.nombre ? { nombre: sesion.nombre } : {}),
+            ...(sesion?.telefono ? { telefono: sesion.telefono } : {}),
+          }}
+          bloqueado={!sesion}
+          onRequiereSesion={() => abrirAuth("registro")}
+        />
+      </section>
+
 
       <footer id="soporte" className="mt-10 border-t border-border bg-surface">
         <nav aria-labelledby="footer-corredores" className="mx-auto max-w-6xl border-b border-border px-4 py-6">
@@ -960,6 +933,54 @@ function Index() {
         onOpenChange={(o) => !o && setPostulando(null)}
         onConfirmar={(link, contraoferta) => void confirmarPostulacion(link, contraoferta)}
       />
+      <LoadQuickViewDialog carga={vista} onClose={() => setVista(null)}>
+        {vista && sesion ? (
+          <LoadCard
+            carga={vista}
+            rol={rol}
+            viaje={getViaje(vista.id)}
+            onDetalles={cerrarVistaY((c) => setDetalle(c))}
+            onContactar={cerrarVistaY(contactarCarga)}
+            onIniciar={cerrarVistaY((c) => void iniciar(c))}
+            onFinalizar={cerrarVistaY((c) => setPodCarga(c))}
+            onRastrear={cerrarVistaY(rastrear)}
+            onVerViaje={cerrarVistaY((c) => setViajeActivo(c))}
+            onPostular={cerrarVistaY(postular)}
+            onReportar={cerrarVistaY((carga) =>
+              setReporte({
+                tipo: "publicacion",
+                cargaId: carga.id,
+                reportadoId: carga.userId ?? null,
+                nombre: carga.empresa,
+                resumen: `${carga.origen} → ${carga.destino}`,
+              }),
+            )}
+            onReportarEmpresa={cerrarVistaY((carga) =>
+              setReporte({
+                tipo: "empresa",
+                cargaId: carga.id,
+                reportadoId: carga.userId ?? null,
+                nombre: carga.empresa,
+                resumen: `${carga.origen} → ${carga.destino}`,
+              }),
+            )}
+            yaPostulada={postuladas.includes(vista.id)}
+            accesoContacto={accesoContacto}
+          />
+        ) : (
+          vista && (
+            <div className="rounded-lg border border-border bg-card p-3">
+              <p className="text-sm text-muted-foreground">
+                Para postular a esta carga o ver los datos de contacto necesitas iniciar sesión.
+              </p>
+              <Button className="mt-3 w-full" onClick={() => cerrarVistaY(postular)(vista)}>
+                Postular a esta carga
+              </Button>
+            </div>
+          )
+        )}
+      </LoadQuickViewDialog>
+
       <LoadDetailsDialog
         accesoContacto={accesoContacto}
         contactoVerificado={soyVerificado}
