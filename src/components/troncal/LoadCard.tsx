@@ -58,6 +58,7 @@ export function LoadCard({
   onReportarEmpresa,
   yaPostulada = false,
   accesoContacto = false,
+  onRequiereSesion,
 }: {
   carga: Carga;
   rol: Rol;
@@ -74,6 +75,8 @@ export function LoadCard({
   yaPostulada?: boolean;
   /** true solo para usuarios con plan Pro activo: habilita datos de contacto. */
   accesoContacto?: boolean;
+  /** Visitante sin cuenta: guardar y bloquear piden iniciar sesión en vez de actuar. */
+  onRequiereSesion?: () => void;
 }) {
   const verificacion = useVerificacion(carga.empresa);
   const reputacion = useReputacion();
@@ -133,7 +136,7 @@ export function LoadCard({
             aria-label={esFavorita ? "Quitar de favoritos" : "Guardar en favoritos"}
             aria-pressed={esFavorita}
             title={esFavorita ? "Quitar de favoritos" : "Guardar en favoritos"}
-            onClick={() => void alternarFavorito(carga.id)}
+            onClick={() => (onRequiereSesion ? onRequiereSesion() : void alternarFavorito(carga.id))}
             className="rounded-lg border border-border p-2 text-muted-foreground transition-colors hover:border-primary hover:text-primary"
           >
             <Star className={`h-4 w-4 ${esFavorita ? "fill-primary text-primary" : ""}`} />
@@ -174,7 +177,7 @@ export function LoadCard({
                   </DropdownMenuItem>
                 )}
                 {rol === "camionero" && (
-                  <DropdownMenuItem onSelect={() => void bloquearEmpresa(carga)}>
+                  <DropdownMenuItem onSelect={() => (onRequiereSesion ? onRequiereSesion() : void bloquearEmpresa(carga))}>
                     <Ban className="h-4 w-4" /> Bloquear esta empresa
                   </DropdownMenuItem>
                 )}

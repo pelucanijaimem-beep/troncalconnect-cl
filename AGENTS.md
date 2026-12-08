@@ -43,3 +43,4 @@
 - AI doc pre-review re-reads the caller's stored file, checks expiry server-side, keeps an admin-only advisory verdict per path, pauses on 402/403.
 - Saved loads reuse favoritos and reports reuse reportes (tipo empresa for company reports); company blocks live in empresas_bloqueadas keyed by load owner and are applied as a client-side filter on the board, so the live load query and subscription stay untouched.
 - The public hero uses a contact-free fixed snapshot separate from authenticated inventory to avoid exposing private load fields; phone-frame labels are independently configurable so home presentation changes do not affect the guide.
+- The load board renders for visitors from the cargas_tablero_publico RPC (public rows only; no phone, detail or owner id); the cargas table stays closed to anon, and every board action goes through the session gate, so contact data never ships to signed-out browsers.

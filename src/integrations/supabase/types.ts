@@ -1328,6 +1328,32 @@ export type Database = {
         Args: { _user_id: string }
         Returns: number
       }
+      cargas_tablero_publico: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          created_at: string
+          destino: string
+          dias_pago: string
+          empresa: string
+          empresa_verificada: boolean
+          estado: string
+          fecha: string
+          fecha_entrega: string
+          hora_retiro: string
+          id: string
+          km: number
+          origen: string
+          pais: string
+          precio: number
+          solo_verificados: boolean
+          tipo_camion: string
+          tipo_carga: string
+          tipo_publicador: string
+          titulo: string
+          toneladas: number
+          valor_km: number
+        }[]
+      }
       codigo_entrega_carga: { Args: { p_carga: string }; Returns: Json }
       confirmar_entrega_codigo: {
         Args: {

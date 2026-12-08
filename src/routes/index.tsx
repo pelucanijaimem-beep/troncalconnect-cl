@@ -39,7 +39,6 @@ import { ContactDialog, type Contacto } from "@/components/troncal/ContactDialog
 import { ContactSupportDialog } from "@/components/troncal/ContactSupportDialog";
 import type { TipoContacto } from "@/lib/contacto-schema";
 import { TermsDialog } from "@/components/troncal/TermsDialog";
-import { LockedBoard } from "@/components/troncal/LockedBoard";
 import { TrustProfileCard } from "@/components/troncal/TrustProfileCard";
 import { PendingRatingsCard } from "@/components/troncal/PendingRatingsCard";
 import { PushAlertBanner } from "@/components/troncal/PushAlertBanner";
@@ -299,7 +298,7 @@ function Index() {
     if (!sesion) {
       abrirAuth("registro");
       toast.info("Crea tu cuenta", {
-        description: "Necesitas iniciar sesión para ver y publicar cargas en vivo.",
+        description: "Puedes mirar el tablero libremente; para postular, publicar o contactar necesitas iniciar sesión.",
       });
       return;
     }
@@ -566,43 +565,40 @@ function Index() {
 
       <FaqSection onRegistro={() => abrirAuth("registro")} />
 
-      {!sesion && (
-        <LockedBoard
-          onIngresar={() => abrirAuth("login")}
-          onRegistro={() => abrirAuth("registro")}
-        />
-      )}
-
-      {sesion && (
+      {/* El tablero es visible para cualquier visitante; solo las acciones exigen sesión. */}
       <main id="cargas" className="mx-auto max-w-6xl px-4 py-6">
-        <div className="mb-2 text-sm font-semibold text-primary">
-          Panel privado de{" "}
-          {sesion.cargandoPerfil ? (
-            <Skeleton className="inline-block h-4 w-32 align-middle" />
-          ) : (
-            sesion.nombre
-          )}
-        </div>
+        {sesion && (
+          <div className="mb-2 text-sm font-semibold text-primary">
+            Panel privado de{" "}
+            {sesion.cargandoPerfil ? (
+              <Skeleton className="inline-block h-4 w-32 align-middle" />
+            ) : (
+              sesion.nombre
+            )}
+          </div>
+        )}
 
-        {sesion.rol === "empresa" && <PublicationQuotaNotice userId={sesion.id} revision={CARGAS.filter(c => c.userId === sesion.id).map(c => c.id).join(",")} />}
+        {sesion?.rol === "empresa" && <PublicationQuotaNotice userId={sesion.id} revision={CARGAS.filter(c => c.userId === sesion.id).map(c => c.id).join(",")} />}
 
-        {esCamionero && <GpsPendienteBanner userId={sesion.id} />}
+        {esCamionero && sesion && <GpsPendienteBanner userId={sesion.id} />}
 
-        {esCamionero && (
+        {esCamionero && sesion && (
           <PushAlertBanner
             tieneAlertas={alertas.origenes.length + alertas.destinos.length + alertas.carrocerias.length > 0}
             onConfigurarAlertas={() => setAlertasOpen(true)}
           />
         )}
 
-        <div className="mb-6">
-          <TrustProfileCard
-            usuario={sesion.nombre}
-            userId={sesion.id}
-            onVerificar={() => setVerificacionOpen(true)}
-            rol={esCamionero ? "camionero" : "empresa"}
-          />
-        </div>
+        {sesion && (
+          <div className="mb-6">
+            <TrustProfileCard
+              usuario={sesion.nombre}
+              userId={sesion.id}
+              onVerificar={() => setVerificacionOpen(true)}
+              rol={esCamionero ? "camionero" : "empresa"}
+            />
+          </div>
+        )}
 
         {calificacionesPendientes.length > 0 && (
           <div className="mb-6">
@@ -610,20 +606,20 @@ function Index() {
           </div>
         )}
 
-        {esCamionero && (
+        {esCamionero && sesion && (
           <div className="mb-6">
             <DocExpiryPanel {...(sesion.id ? { userId: sesion.id } : {})} />
           </div>
         )}
 
-        {esCamionero && (
+        {esCamionero && sesion && (
           <div className="mb-6">
             <BlockedCompaniesPanel />
           </div>
         )}
 
 
-        {esCamionero && !soyVerificado && (
+        {esCamionero && sesion && !soyVerificado && (
           <div className="mb-6 flex flex-wrap items-center gap-3 rounded-xl border border-border bg-surface p-4">
             <p className="min-w-0 flex-1 text-sm text-muted-foreground">
               <span className="font-semibold text-foreground">
@@ -663,13 +659,13 @@ function Index() {
                 <Button variant="outline" onClick={() => setFiltros(FILTROS_VACIOS)}>
                   <Search className="h-4 w-4" /> Ver todas las cargas
                 </Button>
-                <Button variant="outline" onClick={() => setComparaOpen(true)}>
+                <Button variant="outline" onClick={() => requiereSesion(() => setComparaOpen(true))}>
                   <Star className="h-4 w-4" /> Mis cargas guardadas ({favoritas.length})
                 </Button>
-                <Button variant="outline" onClick={() => setAlertasOpen(true)}>
+                <Button variant="outline" onClick={() => requiereSesion(() => setAlertasOpen(true))}>
                   <BellRing className="h-4 w-4" /> Mis alertas de coincidencia
                 </Button>
-                <Button variant="outline" onClick={() => setMatchingOpen(true)}>
+                <Button variant="outline" onClick={() => requiereSesion(() => setMatchingOpen(true))}>
                   <Sparkles className="h-4 w-4" /> Buscar cargas con IA
                 </Button>
               </>
@@ -684,8 +680,12 @@ function Index() {
                 </Button>
               </>
             )}
-            <MessagesInbox userId={sesion.id} abrirCarga={chatCarga} onCerrarCarga={() => setChatCarga(null)} />
-            <NotificationsBell userId={sesion.id} />
+            {sesion && (
+              <>
+                <MessagesInbox userId={sesion.id} abrirCarga={chatCarga} onCerrarCarga={() => setChatCarga(null)} />
+                <NotificationsBell userId={sesion.id} />
+              </>
+            )}
           </div>
         </section>
 
@@ -699,9 +699,9 @@ function Index() {
           ciudadBase={alertas.ciudadBase}
           onChange={setFiltros}
           onLimpiar={() => setFiltros(FILTROS_VACIOS)}
-          onConfigurarRetorno={() => setAlertasOpen(true)}
+          onConfigurarRetorno={() => requiereSesion(() => setAlertasOpen(true))}
         />
-        {sesion.rol === "camionero" && <LoadMatchingDialog open={matchingOpen} onOpenChange={setMatchingOpen} ciudadBase={alertas.ciudadBase} cargas={CARGAS.filter(c => c.pais === "CL" && c.estado === "activa" && !esCargaBloqueada(prefs, c))} renderCarga={c => <LoadCard carga={c} rol="camionero" viaje={getViaje(c.id)} onDetalles={c => { setMatchingOpen(false); setDetalle(c); }} onContactar={c => { setMatchingOpen(false); contactarCarga(c); }} onIniciar={c => { setMatchingOpen(false); void iniciar(c); }} onFinalizar={c => { setMatchingOpen(false); setPodCarga(c); }} onRastrear={c => { setMatchingOpen(false); rastrear(c); }} onVerViaje={c => { setMatchingOpen(false); setViajeActivo(c); }} onPostular={c => { setMatchingOpen(false); postular(c); }} yaPostulada={postuladas.includes(c.id)} accesoContacto={accesoContacto} />} />}
+        {sesion?.rol === "camionero" && <LoadMatchingDialog open={matchingOpen} onOpenChange={setMatchingOpen} ciudadBase={alertas.ciudadBase} cargas={CARGAS.filter(c => c.pais === "CL" && c.estado === "activa" && !esCargaBloqueada(prefs, c))} renderCarga={c => <LoadCard carga={c} rol="camionero" viaje={getViaje(c.id)} onDetalles={c => { setMatchingOpen(false); setDetalle(c); }} onContactar={c => { setMatchingOpen(false); contactarCarga(c); }} onIniciar={c => { setMatchingOpen(false); void iniciar(c); }} onFinalizar={c => { setMatchingOpen(false); setPodCarga(c); }} onRastrear={c => { setMatchingOpen(false); rastrear(c); }} onVerViaje={c => { setMatchingOpen(false); setViajeActivo(c); }} onPostular={c => { setMatchingOpen(false); postular(c); }} yaPostulada={postuladas.includes(c.id)} accesoContacto={accesoContacto} />} />}
 
 
         <div className="mt-4">
@@ -773,11 +773,12 @@ function Index() {
                     viaje={getViaje(c.id)}
                     onDetalles={(c) => requiereSesion(() => setDetalle(c))}
                     onContactar={contactarCarga}
-                    onIniciar={iniciar}
-                    onFinalizar={(c) => setPodCarga(c)}
-                    onRastrear={rastrear}
-                    onVerViaje={setViajeActivo}
+                    onIniciar={(c) => requiereSesion(() => void iniciar(c))}
+                    onFinalizar={(c) => requiereSesion(() => setPodCarga(c))}
+                    onRastrear={(c) => requiereSesion(() => rastrear(c))}
+                    onVerViaje={(c) => requiereSesion(() => setViajeActivo(c))}
                     onPostular={(carga) => postular(carga)}
+                    {...(sesion ? {} : { onRequiereSesion: () => requiereSesion(() => undefined) })}
                     onReportar={(carga) =>
                       requiereSesion(() =>
                         setReporte({
@@ -808,7 +809,7 @@ function Index() {
                   <TruckCard key={t.id} camion={t} onContactar={contactarCamion} />
                 ))}
 
-            {!esCamionero && cargas.length > 0 && (
+            {sesion && !esCamionero && cargas.length > 0 && (
               <div className="mt-8">
                 <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
                   Mis cargas publicadas
@@ -846,7 +847,7 @@ function Index() {
                 <Button
                   className="mt-4"
                   onClick={() =>
-                    esCamionero ? setCamionOpen(true) : setFleteOpen(true)
+                    requiereSesion(() => (esCamionero ? setCamionOpen(true) : setFleteOpen(true)))
                   }
                 >
                   {esCamionero ? (
@@ -864,7 +865,6 @@ function Index() {
           </div>
         </section>
       </main>
-      )}
 
       <footer id="soporte" className="mt-10 border-t border-border bg-surface">
         <nav aria-labelledby="footer-corredores" className="mx-auto max-w-6xl border-b border-border px-4 py-6">

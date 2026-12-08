@@ -10,7 +10,7 @@ export type CargaDB = Carga & {
 
 type Fila = {
   id: string;
-  user_id: string;
+  user_id?: string;
   titulo: string;
   origen: string;
   destino: string;
@@ -18,7 +18,7 @@ type Fila = {
   precio: number;
   estado: string;
   empresa: string;
-  empresa_telefono: string;
+  empresa_telefono?: string;
   empresa_verificada: boolean;
   pais: string;
   km: number;
@@ -27,17 +27,17 @@ type Fila = {
   fecha: string | null;
   hora_retiro: string | null;
   fecha_entrega: string | null;
-  detalle: string;
+  detalle?: string;
   solo_verificados: boolean;
   dias_pago: string | null;
   tipo_publicador: string | null;
-  visibilidad: string | null;
+  visibilidad?: string | null;
   tipo_carga: string | null;
 };
 
 const aCarga = (f: Fila): CargaDB => ({
   id: f.id,
-  userId: f.user_id,
+  userId: f.user_id ?? "",
   titulo: f.titulo,
   estado: f.estado === "completada" ? "completada" : "activa",
   pais: (f.pais as PaisCodigo) ?? "CL",
@@ -52,8 +52,8 @@ const aCarga = (f: Fila): CargaDB => ({
   fecha: f.fecha ?? "",
   horaRetiro: f.hora_retiro ?? "",
   fechaEntrega: f.fecha_entrega ?? "",
-  detalle: f.detalle,
-  telefono: f.empresa_telefono,
+  detalle: f.detalle ?? "",
+  telefono: f.empresa_telefono ?? "",
   soloVerificados: f.solo_verificados,
   diasPago: f.dias_pago ?? "Pago a 30 días",
   tipoPublicador: f.tipo_publicador === "intermediario" ? "intermediario" : "generador",
@@ -83,31 +83,38 @@ export async function invitarACarga(cargaId: string, email: string) {
   return null;
 }
 
-/** Cargas guardadas en la base de datos, con actualización en tiempo real. */
-export function useCargas(activo: boolean) {
+/**
+ * Cargas del tablero. Con sesión: lectura completa y en tiempo real.
+ * Sin sesión: solo las públicas, por una consulta que no entrega teléfono, detalle ni dueño.
+ */
+export function useCargas(conSesion: boolean) {
   const [cargas, setCargas] = useState<CargaDB[]>([]);
   const [cargando, setCargando] = useState(false);
   const canalId = useId();
 
   useEffect(() => {
-    if (!activo) {
-      setCargas([]);
-      return;
-    }
     let vivo = true;
     setCargando(true);
 
     const traer = async () => {
-      const { data } = await supabase
-        .from("cargas")
-        .select("*")
-        .order("created_at", { ascending: false });
+      const { data } = conSesion
+        ? await supabase.from("cargas").select("*").order("created_at", { ascending: false })
+        : await supabase.rpc("cargas_tablero_publico");
       if (!vivo) return;
       setCargas(((data ?? []) as Fila[]).map(aCarga));
       setCargando(false);
     };
 
     void traer();
+
+    if (!conSesion) {
+      // Los visitantes no reciben eventos en vivo: se refresca cada minuto.
+      const reloj = window.setInterval(() => void traer(), 60_000);
+      return () => {
+        vivo = false;
+        window.clearInterval(reloj);
+      };
+    }
 
     let canal: ReturnType<typeof supabase.channel> | null = null;
     try {
@@ -131,7 +138,7 @@ export function useCargas(activo: boolean) {
         }
       }
     };
-  }, [activo, canalId]);
+  }, [conSesion, canalId]);
 
   return { cargas, cargando };
 }
