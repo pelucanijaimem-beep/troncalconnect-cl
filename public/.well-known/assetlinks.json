@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.troncaltrack.twa",
+        "sha256_cert_fingerprints": ["82:59:D4:27:64:7E:BF:D5:50:97:71:16:5B:03:A2:57:8D:F8:11:4A:51:F9:51:50:24:06:62:9A:B2:3B:AE:C6"]
+      }
+    }]
